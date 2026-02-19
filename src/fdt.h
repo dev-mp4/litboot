@@ -14,4 +14,4 @@ typedef struct {
     uint32_t size_dt_struct;
 } fdt_header;
 
-void enumerate_fdt(fdt_header* fdt);
+void* find_pci_base(fdt_header* fdt);

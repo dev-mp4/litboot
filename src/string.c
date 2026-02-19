@@ -19,8 +19,16 @@ size_t strncmp(const char* s1, const char* s2, size_t count) {
         if (c1 != c2)
             return c1 - c2;
 
-        if (c1 == '\0')  // both are '\0'
+        if (c1 == '\0')  // both are \0
             return 0;
     }
     return 0;
+}
+
+bool startswith(const char* s, const char* prefix) {
+    size_t count = strlen(prefix);
+
+    if (strlen(s) < count) return false;
+
+    return strncmp(s, prefix, count) == 0;
 }
