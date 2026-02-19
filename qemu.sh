@@ -1,5 +1,7 @@
 set -e
 
+dd if=/dev/zero of=disk.img bs=1M count=256
+
 qemu-system-riscv64 \
   -machine virt \
   -m 2G \
