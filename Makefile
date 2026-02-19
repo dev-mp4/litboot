@@ -8,25 +8,19 @@ ASMFLAGS=--target=riscv64-unknown-elf -march=rv64gc -mabi=lp64 -nostdlib -fno-bu
 SRC_DIR=src
 BUILD_DIR=build
 
-.PHONY: all boot clean
+.PHONY: all clean
 
-all: boot
+SOURCES_C=$(shell find $(SRC_DIR) -name "*.c")
+SOURCES_ASM=$(shell find $(SRC_DIR)OBJECTS_ASM -name "*.asm")
 
-##############
-# Bootloader #
-##############
+OBJECTS_C=$(patsubst $(SRC_DIR)/%.c, $(BUILD_DIR)/%.o, $(SOURCES_C))
+OBJECTS_ASM=$(patsubst $(SRC_DIR)/%.asm, $(BUILD_DIR)/%_asm.o, $(SOURCES_ASM))
 
-BOOT_SOURCES_C=$(shell find $(SRC_DIR)/boot -name "*.c")
-BOOT_SOURCES_ASM=$(shell find $(SRC_DIR)/boot -name "*.asm")
+all: $(BUILD_DIR)/boot.elf
 
-BOOT_OBJECTS_C=$(patsubst $(SRC_DIR)/%.c, $(BUILD_DIR)/%.o, $(BOOT_SOURCES_C))
-BOOT_OBJECTS_ASM=$(patsubst $(SRC_DIR)/%.asm, $(BUILD_DIR)/%_asm.o, $(BOOT_SOURCES_ASM))
-
-boot: $(BUILD_DIR)/boot.elf
-
-$(BUILD_DIR)/boot.elf: $(BOOT_OBJECTS_C) $(BOOT_OBJECTS_ASM)
+$(BUILD_DIR)/boot.elf: $(OBJECTS_C) $(OBJECTS_ASM)
 	@echo "-> Linking bootloader"
-	@$(LD) -T $(SRC_DIR)/boot/link.ld $^ -o $@
+	@$(LD) -T $(SRC_DIR)OBJECTS_ASM/link.ld $^ -o $@
 
 $(BUILD_DIR)/%_asm.o: $(SRC_DIR)/%.asm
 	@echo "--> Assembling $<"
